@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет франчайзи</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .block { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+        .status-badge.green { background: green; color: white; padding: 2px 6px; }
+        .event.overdue { background: red; color: white; padding: 4px; cursor: pointer; }
+        .tooltip { position: absolute; background: #333; color: white; padding: 5px; border-radius: 3px; display: none; }
+    </style>
+</head>
+<body>
+
+<!-- Страница входа -->
+<div id="login-page">
+    <h2>Вход в систему</h2>
+    <form id="login-form">
+        <input name="login" placeholder="Логин" required><br><br>
+        <input name="password" type="password" placeholder="Пароль" required><br><br>
+        <button type="submit" id="login-btn">Войти</button>
+    </form>
+</div>
+
+<!-- Главная страница (Dashboard) -->
+<div id="dashboard" style="display:none;">
+    <h1>Личный кабинет франчайзи</h1>
+
+    <!-- Данные сотрудника -->
+    <div id="user-info">
+        <span>Иванов И.И.</span> | <span>Франчайзи</span>
+        <div id="user-photo">👤</div>
+    </div>
+
+    <!-- 5 KPI-блоков -->
+    <div id="efficiency-block" class="block">Эффективность: 92%</div>
+    <div id="network-status-block" class="block">Статус сети: Все автоматы работают</div>
+    <div id="summary-block" class="block">Сводка: 42 автомата</div>
+    <div id="sales-dynamics-block" class="block">Динамика продаж: +5% за неделю</div>
+    <div id="news-block" class="block">Новости: Обновление ПО завершено</div>
+
+    <!-- Навигация -->
+    <nav>
+        <a href="#" onclick="showSection('monitor')">Монитор ТА</a> |
+        <a href="#" onclick="showSection('admin')">Администрирование</a> |
+        <a href="#" onclick="showSection('schedule')">График работ</a> |
+        <a href="#" onclick="showSection('calendar')">Календарь обслуживания</a>
+    </nav>
+
+    <!-- Монитор ТА -->
+    <div id="monitor" style="display:none;">
+        <h2>Монитор ТА</h2>
+        <div>
+            <label><input type="checkbox" id="status-green"> Работает</label>
+            <button id="apply-filters">Применить фильтры</button>
+        </div>
+        <table id="ta-table">
+            <tbody>
+            <tr>
+                <td>Автомат 1</td>
+                <td><span class="status-badge green">Работает</span></td>
+            </tr>
+            <tr>
+                <td>Автомат 2</td>
+                <td><span class="status-badge green">Работает</span></td>
+            </tr>
+            </tbody>
+        </table>
+        <div id="total-automats">Итого автоматов: 2</div>
+    </div>
+
+    <!-- Администрирование -->
+    <div id="admin" style="display:none;">
+        <h2>Администрирование</h2>
+        <!-- Подменю -->
+        <nav>
+            <a href="#" onclick="showSubSection('automats')">Торговые автоматы</a> |
+            <a href="#" onclick="showSubSection('users')">Пользователи</a>
+        </nav>
+
+        <!-- Подраздел: Торговые автоматы -->
+        <div id="automats-section" style="display:block;">
+            <h3>Торговые автоматы</h3>
+            <button id="export-csv">Экспорт в CSV</button>
+            <script>
+                document.getElementById('export-csv').onclick = () => {
+                    const data = 'ID,Model,Location\n1,X5,"ул. Ленина, 10"';
+                    const blob = new Blob([data], {type: 'text/csv;charset=utf-8;'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'automats.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                };
+            </script>
+        </div>
+
+        <!-- Подраздел: Пользователи (скрыт) -->
+        <div id="users-section" style="display:none;">
+            <h3>Пользователи</h3>
+        </div>
+    </div>
+
+    <script>
+        // Новая функция для подменю
+        function showSubSection(section) {
+            document.getElementById('automats-section').style.display = 'none';
+            document.getElementById('users-section').style.display = 'none';
+            if (section === 'automats') {
+                document.getElementById('automats-section').style.display = 'block';
+            } else if (section === 'users') {
+                document.getElementById('users-section').style.display = 'block';
+            }
+        }
+    </script>
+</div>
+
+<!-- График работ -->
+<div id="schedule" style="display:none;">
+    <h2>График работ</h2>
+    <div id="task-123" draggable="true" style="border:1px solid #999; padding:5px; width:150px;">
+        Задача №123: Замена картриджа
+    </div>
+    <div id="employee-456-slot" style="border:2px dashed #007; padding:20px; margin:10px; min-height:60px;">
+        Перетащи задачу сюда → Петров А.С.
+    </div>
+    <div id="save-status" style="color:green;"></div>
+    <script>
+        const task = document.getElementById('task-123');
+        const slot = document.getElementById('employee-456-slot');
+        const status = document.getElementById('save-status');
+
+        task.ondragstart = (e) => e.dataTransfer.setData('text/plain', e.target.id);
+        slot.ondragover = (e) => { e.preventDefault(); };
+        slot.ondrop = (e) => {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text/plain');
+            const el = document.getElementById(id);
+            slot.innerHTML = el.textContent;
+            status.textContent = "Изменения сохранены";
+        };
+    </script>
+</div>
+
+<!-- Календарь обслуживания -->
+<div id="calendar" style="display:none;">
+    <h2>Календарь обслуживания</h2>
+    <div class="event overdue" onmouseover="showTooltip(event)" onmouseout="hideTooltip()">
+        ТО просрочено
+    </div>
+    <div class="tooltip" id="tooltip"></div>
+    <script>
+        function showTooltip(e) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = 'Просрочено<br>Модель X5<br>ул. Ленина, 10';
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.pageX + 10) + 'px';
+            tooltip.style.top = (e.pageY + 10) + 'px';
+        }
+        function hideTooltip() {
+            document.getElementById('tooltip').style.display = 'none';
+        }
+    </script>
+</div>
+</div>
+
+<script>
+    // Простая авторизация
+    document.getElementById('login-form').onsubmit = (e) => {
+        e.preventDefault();
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+    };
+
+    // Навигация
+    function showSection(id) {
+        document.querySelectorAll('#dashboard > div').forEach(el => {
+            if (el.id !== 'user-info' && !el.id.startsWith('efficiency')) el.style.display = 'none';
+        });
+        if (id) document.getElementById(id).style.display = 'block';
+    }
+</script>
+
+</body>
+</html>

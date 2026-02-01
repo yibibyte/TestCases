@@ -1,0 +1,36 @@
+# Виртуальное окружение
+.venv/
+venv/
+env/
+
+# Байт-код Python и кэш
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Кэш PyCharm / JetBrains
+.idea/
+*.iml
+*.iws
+
+# Загрузки из UI-тестов
+test_downloads/
+screenshots/
+
+# Логи и временные файлы
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Конфигурации (локальные)
+.env
+.env.local
+
+# Системные файлы Windows
+pagefile.sys
+swapfile.sys
